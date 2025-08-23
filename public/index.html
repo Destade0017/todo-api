@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Todo API Tester</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        button { margin: 5px; padding: 10px; }
+        #output { background: #f0f0f0; padding: 10px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Todo API Tester</h1>
+    
+    <button onclick="getAllTodos()">Get All Todos</button>
+    <button onclick="getTodo(1)">Get Todo #1</button>
+    
+    <br>
+    <input type="text" id="newTodo" placeholder="New todo text">
+    <button onclick="createTodo()">Create Todo</button>
+    
+    <br>
+    <button onclick="markComplete(1)">Mark Todo #1 Complete</button>
+    <button onclick="deleteTodo(1)">Delete Todo #1</button>
+    
+    <div id="output"></div>
+
+    <script>
+        function display(data) {
+            document.getElementById('output').innerHTML = 
+                '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+        }
+
+        function getAllTodos() {
+            fetch('/todos').then(r => r.json()).then(display);
+        }
+
+        function getTodo(id) {
+            fetch(`/todos/${id}`).then(r => r.json()).then(display);
+        }
+
+        function createTodo() {
+            const text = document.getElementById('newTodo').value;
+            fetch('/todos', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({text})
+            }).then(r => r.json()).then(display);
+        }
+
+        function markComplete(id) {
+            fetch(`/todos/${id}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({completed: true})
+            }).then(r => r.json()).then(display);
+        }
+
+        function deleteTodo(id) {
+            fetch(`/todos/${id}`, {
+                method: 'DELETE'
+            }).then(r => r.json()).then(display);
+        }
+    </script>
+</body>
+</html>
